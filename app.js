@@ -53,16 +53,7 @@ usquery: {
 },
 
 
-usquery: {
-  id: "usquery",
-  name: "A股+美股专属估值VIP",
-  price: 1299,          // 你自己定价格
-  days: 365,
-  rank: 0,              // 和 foreign、query 一样，不参与专栏等级
-  queries: "365天内不限次数查询5000多支A股+3500多只美股多种估值模型",
-  extras: ["专为只需A股+美股估值工具的用户设计"]
-},
-  
+
 
   
   
