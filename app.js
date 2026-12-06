@@ -32,7 +32,7 @@ const PLANS = {
  query: {
     id: "query", 
     name: "A股专属估值VIP",
-    price: 599,
+    price: 699,
     days: 365,
     rank: 0,
     queries: "365天内不限次数查询 5000多只A股多种估值模型",
@@ -44,7 +44,7 @@ const PLANS = {
 usquery: {
   id: "usquery",
   name: "美股专属估值VIP",
-  price: 599,          // 你自己定价格
+  price: 799,          // 你自己定价格
   days: 365,
   rank: 0,              // 和 foreign、query 一样，不参与专栏等级
   queries: "365天内不限次数查询 3000多只美股多种估值模型",
@@ -55,7 +55,7 @@ usquery: {
 
   
   trial: {
-    id: "trial", name: "体验VIP", price: 299, days: 7, rank: 1,
+    id: "trial", name: "体验VIP", price: 399, days: 7, rank: 1,
     queries: "7 天100次免费查询 5000多只A股多种估值模型",
     articles: "体验档文章及分析数据",
     extras: [ "体验栏文章:1进2策略，盘前5min量化选出1-3支，短线强势"]
