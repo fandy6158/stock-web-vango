@@ -66,6 +66,7 @@ usquery: {
   
 
   
+  
   trial: {
     id: "trial", name: "体验VIP", price: 399, days: 7, rank: 1,
     queries: "7 天100次免费查询 5000多只A股多种估值模型",
