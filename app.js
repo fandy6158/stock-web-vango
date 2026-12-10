@@ -1327,7 +1327,11 @@ function fetchSinaIndex(list) {
 
 // 更稳定的A股指数获取（腾讯接口）
 async function fetchCNIndices() {
-  const codes = ['s_sh000001', 's_sz399001', 's_sz399006']; // 上证、深成、创业板
+  const codes = ['s_sh000001', 's_sz399106', 's_sz399102', 's_sh000680']; // 上证、深证综指、创业板综指、科创板综指
+
+
+
+  
   const results = {};
 
   try {
@@ -1390,8 +1394,10 @@ async function updateMarketOverview() {
     { name: '标普500', data: gspc },
     { name: '纳斯达克', data: ixic },
     { name: '上证指数', data: cn['s_sh000001'] },
-    { name: '深证成指', data: cn['s_sz399001'] },
-    { name: '创业板指', data: cn['s_sz399006'] }
+    { name: '深圳综指', data: cn['s_sz399106'] },
+    { name: '创业板综指', data: cn['s_sz399102'] },
+    { name: '科创综指', data: cn['s_sh000680'] }
+    
   ];
 
   listEl.innerHTML = items.map(item => {
@@ -1415,7 +1421,7 @@ async function updateMarketOverview() {
   timeEl.textContent = '更新于 ' + new Date().toLocaleTimeString();
 }
 
-// 页面加载后执行，并每60秒刷新一次
+// 页面加载后执行，并每30秒刷新一次
 document.addEventListener('DOMContentLoaded', () => {
   updateMarketOverview();
   setInterval(updateMarketOverview, 30* 1000);
