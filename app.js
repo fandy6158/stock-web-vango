@@ -1371,6 +1371,8 @@ async function fetchCNIndices() {
 }
 
 
+
+
 async function updateMarketOverview() {
   const listEl = document.getElementById('market-list');
   const timeEl = document.getElementById('market-update-time');
@@ -1420,6 +1422,7 @@ async function updateMarketOverview() {
   }
 }
 
+
 // 页面加载后执行，并每30秒刷新一次
 document.addEventListener('DOMContentLoaded', () => {
   updateMarketOverview();
@@ -1449,9 +1452,6 @@ document.addEventListener('click', function (e) {
   const url = `https://www.tradingview.com/chart/?symbol=${encodeURIComponent(symbol)}`;
   window.open(url, '_blank');
 });
-
-
-
 
 
 
