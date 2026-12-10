@@ -367,6 +367,52 @@ footer { margin-top: 28px; color: #666; font-size: 12px; text-align: center; lin
   color: #d97706;
 }
 
+/* ==================== 市场概览网格优化 ==================== */
+.market-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  font-size: 13px;
+}
+
+/* 手机端强制两行四列，并压缩高度 */
+@media (max-width: 480px) {
+  .market-grid {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 5px;
+    font-size: 11px;
+  }
+
+  .market-grid > div,
+  .market-grid .market-item {
+    padding: 7px 4px !important;
+    border-radius: 10px;
+  }
+
+  .market-grid .name {
+    font-size: 11px !important;
+    margin-bottom: 2px;
+  }
+
+  .market-grid .price {
+    font-size: 13px !important;
+    font-weight: 600;
+    margin: 2px 0;
+  }
+
+  .market-grid .change {
+    font-size: 11px !important;
+  }
+}
+
+/* 平板和电脑保持舒适间距 */
+@media (min-width: 481px) {
+  .market-grid {
+    gap: 10px;
+    font-size: 13px;
+  }
+}
+
 
 
 
