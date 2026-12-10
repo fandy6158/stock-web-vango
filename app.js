@@ -1371,8 +1371,6 @@ async function fetchCNIndices() {
 }
 
 
-
-
 async function updateMarketOverview() {
   const listEl = document.getElementById('market-list');
   const timeEl = document.getElementById('market-update-time');
@@ -1397,37 +1395,36 @@ async function updateMarketOverview() {
     { name: '深圳综指', data: cn['s_sz399106'] },
     { name: '创业板综指', data: cn['s_sz399102'] },
     { name: '科创综指', data: cn['s_sh000680'] }
-    
   ];
 
-
-
-listEl.innerHTML = items.map(item => {
-  if (!item.data) {
+  listEl.innerHTML = items.map(item => {
+    if (!item.data) {
+      return `<div style="padding:6px 8px;background:#f8f8f8;border-radius:6px;cursor:pointer;" title="点击查看 TradingView 专业图表">
+        <div style="font-weight:600;">${item.name}</div>
+        <div style="color:#999;">--</div>
+      </div>`;
+    }
+    const price = item.data.price;
+    const change = item.data.change;
+    const color = change > 0 ? '#dc2626' : change < 0 ? '#16a34a' : '#666';
+    const sign = change > 0 ? '+' : '';
     return `<div style="padding:6px 8px;background:#f8f8f8;border-radius:6px;cursor:pointer;" title="点击查看 TradingView 专业图表">
-      <div style="font-weight:600;">${item.name}</div>
-      <div style="color:#999;">--</div>
+      <div style="font-weight:600;margin-bottom:2px;">${item.name}</div>
+      <div style="font-size:15px;">${typeof price === 'number' ? price.toLocaleString(undefined, {maximumFractionDigits: 2}) : price}</div>
+      <div style="color:${color};font-size:12px;">${change != null ? sign + change.toFixed(2) + '%' : '--'}</div>
     </div>`;
-  }
-  const price = item.data.price;
-  const change = item.data.change;
-  const color = change > 0 ? '#dc2626' : change < 0 ? '#16a34a' : '#666';
-  const sign = change > 0 ? '+' : '';
-  return `<div style="padding:6px 8px;background:#f8f8f8;border-radius:6px;cursor:pointer;" title="点击查看 TradingView 专业图表">
-    <div style="font-weight:600;margin-bottom:2px;">${item.name}</div>
-    <div style="font-size:15px;">${typeof price === 'number' ? price.toLocaleString(undefined, {maximumFractionDigits: 2}) : price}</div>
-    <div style="color:${color};font-size:12px;">${change != null ? sign + change.toFixed(2) + '%' : '--'}</div>
-  </div>`;
-}).join('');
+  }).join('');
 
-  
+  if (timeEl) {
+    timeEl.textContent = '更新于 ' + new Date().toLocaleTimeString();
+  }
+}
 
 // 页面加载后执行，并每30秒刷新一次
 document.addEventListener('DOMContentLoaded', () => {
   updateMarketOverview();
-  setInterval(updateMarketOverview, 30* 1000);
+  setInterval(updateMarketOverview, 30 * 1000);
 });
-
 
 // ==================== 点击打开 TradingView 专业图表 ====================
 const TV_SYMBOLS = {
@@ -1452,6 +1449,12 @@ document.addEventListener('click', function (e) {
   const url = `https://www.tradingview.com/chart/?symbol=${encodeURIComponent(symbol)}`;
   window.open(url, '_blank');
 });
+
+
+
+
+
+
 
 
 boot();
