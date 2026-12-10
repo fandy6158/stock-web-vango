@@ -1429,6 +1429,35 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
 
+// ==================== 点击打开 TradingView 专业图表 ====================
+const TV_SYMBOLS = {
+  'BTC':        'BINANCE:BTCUSDT',
+  '道琼斯':     'DJ:DJI',
+  '标普500':    'SP:SPX',
+  '纳斯达克':   'NASDAQ:IXIC',
+  '上证指数':   'SSE:000001',
+  '深圳综指':   'SZSE:399106',
+  '创业板综指': 'SZSE:399102',
+  '科创综指':   'SSE:000680'
+};
+
+document.addEventListener('click', function (e) {
+  // 找到被点击的卡片
+  const card = e.target.closest('.market-item, .market-card, [data-name]');
+  if (!card) return;
+
+  // 获取名称（兼容不同写法）
+  let name = card.dataset.name || 
+             card.querySelector('.name')?.textContent?.trim() || 
+             card.querySelector('div')?.textContent?.trim();
+
+  if (!name || !TV_SYMBOLS[name]) return;
+
+  const symbol = TV_SYMBOLS[name];
+  const url = `https://www.tradingview.com/chart/?symbol=${encodeURIComponent(symbol)}`;
+  
+  window.open(url, '_blank');
+});
 
 
 boot();
