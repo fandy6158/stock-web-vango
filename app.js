@@ -1324,35 +1324,50 @@ function fetchSinaIndex(list) {
   });
 }
 
-// 更可靠的新浪获取方式（推荐）
+
+// 更稳定的A股指数获取（腾讯接口）
 async function fetchCNIndices() {
-  const codes = ['s_sh000001', 's_sz399001', 's_sz399006'];
+  const codes = ['s_sh000001', 's_sz399001', 's_sz399006']; // 上证、深成、创业板
   const results = {};
+
   try {
-    // 使用 allorigins 或 corsproxy 作为备用
-    const url = `https://api.allorigins.win/raw?url=${encodeURIComponent('https://hq.sinajs.cn/list=' + codes.join(','))}`;
-    const res = await fetch(url);
-    const text = await res.text();
-    // 解析新浪返回的文本
+    // 腾讯接口，尝试直接请求 + 备用代理
+    const url = `https://qt.gtimg.cn/q=${codes.join(',')}`;
+    
+    let text = '';
+    try {
+      // 先尝试直接请求（部分环境可用）
+      const res = await fetch(url, { mode: 'cors' });
+      text = await res.text();
+    } catch (e) {
+      // 直接失败就走免费代理
+      const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`;
+      const res = await fetch(proxyUrl);
+      text = await res.text();
+    }
+
+    // 腾讯返回格式：v_s_sh000001="1~上证指数~000001~xxxx~..."
     codes.forEach(code => {
-      const reg = new RegExp(`hq_str_${code}="([^"]+)"`);
+      const reg = new RegExp(`v_${code}="([^"]+)"`);
       const match = text.match(reg);
       if (match) {
-        const parts = match[1].split(',');
-        // 新浪格式：名称,当前价,涨跌额,涨跌幅,...
+        const parts = match[1].split('~');
+        // 腾讯简要格式：1~名称~代码~当前价~涨跌额~涨跌幅~...
         results[code] = {
-          name: parts[0],
-          price: parseFloat(parts[1]),
-          change: parseFloat(parts[3])
+          name: parts[1],
+          price: parseFloat(parts[3]),
+          change: parseFloat(parts[5])  // 涨跌幅已经是百分比
         };
       }
     });
-    return results;
   } catch (e) {
     console.warn('A股指数获取失败', e);
-    return {};
   }
+  return results;
 }
+
+
+
 
 async function updateMarketOverview() {
   const listEl = document.getElementById('market-list');
