@@ -1254,4 +1254,160 @@ if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("./sw.js").catch(function () {});
 }
 
+
+
+// ==================== 市场概览（纯前端免费） ====================
+const MARKET_ITEMS = [
+  { id: 'btc', name: 'BTC', type: 'btc' },
+  { id: 'dji', name: '道琼斯', symbol: '^DJI', type: 'us' },
+  { id: 'gspc', name: '标普500', symbol: '^GSPC', type: 'us' },
+  { id: 'ixic', name: '纳斯达克', symbol: '^IXIC', type: 'us' },
+  { id: 'sh', name: '上证指数', sina: 's_sh000001', type: 'cn' },
+  { id: 'sz', name: '深证成指', sina: 's_sz399001', type: 'cn' },
+  { id: 'cyb', name: '创业板指', sina: 's_sz399006', type: 'cn' }
+];
+
+async function fetchBTC() {
+  try {
+    // CoinGecko（免费无Key）
+    const res = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd&include_24hr_change=true');
+    const data = await res.json();
+    const price = data.bitcoin.usd;
+    const change = data.bitcoin.usd_24h_change;
+    return { price, change };
+  } catch (e) {
+    // 备用 Coinbase
+    try {
+      const res = await fetch('https://api.coinbase.com/v2/prices/BTC-USD/spot');
+      const data = await res.json();
+      return { price: parseFloat(data.data.amount), change: null };
+    } catch (e2) {
+      return null;
+    }
+  }
+}
+
+async function fetchUSIndex(symbol) {
+  try {
+    // 使用免费CORS代理 + Yahoo
+    const url = `https://proxy.cors.dev/https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?range=1d&interval=1d`;
+    const res = await fetch(url);
+    const data = await res.json();
+    const meta = data.chart.result[0].meta;
+    const price = meta.regularMarketPrice;
+    const prev = meta.chartPreviousClose || meta.previousClose;
+    const change = ((price - prev) / prev) * 100;
+    return { price, change };
+  } catch (e) {
+    return null;
+  }
+}
+
+// 新浪A股指数（JSONP方式，绕过CORS）
+function fetchSinaIndex(list) {
+  return new Promise((resolve) => {
+    const callbackName = 'sina_cb_' + Date.now();
+    window[callbackName] = function (data) {
+      // 新浪返回的是字符串，需要自己解析
+      resolve(data);
+      delete window[callbackName];
+      script.remove();
+    };
+    const script = document.createElement('script');
+    // 注意：新浪实际是返回 var hq_str_xxx=... 的形式，这里用一个兼容写法
+    script.src = `https://hq.sinajs.cn/list=${list.join(',')}&_=${Date.now()}`;
+    script.onerror = () => resolve(null);
+    document.body.appendChild(script);
+
+    // 因为新浪不是标准JSONP，我们改用另一种更可靠的方式
+    // 实际推荐用下面的备用方案
+  });
+}
+
+// 更可靠的新浪获取方式（推荐）
+async function fetchCNIndices() {
+  const codes = ['s_sh000001', 's_sz399001', 's_sz399006'];
+  const results = {};
+  try {
+    // 使用 allorigins 或 corsproxy 作为备用
+    const url = `https://api.allorigins.win/raw?url=${encodeURIComponent('https://hq.sinajs.cn/list=' + codes.join(','))}`;
+    const res = await fetch(url);
+    const text = await res.text();
+    // 解析新浪返回的文本
+    codes.forEach(code => {
+      const reg = new RegExp(`hq_str_${code}="([^"]+)"`);
+      const match = text.match(reg);
+      if (match) {
+        const parts = match[1].split(',');
+        // 新浪格式：名称,当前价,涨跌额,涨跌幅,...
+        results[code] = {
+          name: parts[0],
+          price: parseFloat(parts[1]),
+          change: parseFloat(parts[3])
+        };
+      }
+    });
+    return results;
+  } catch (e) {
+    console.warn('A股指数获取失败', e);
+    return {};
+  }
+}
+
+async function updateMarketOverview() {
+  const listEl = document.getElementById('market-list');
+  const timeEl = document.getElementById('market-update-time');
+  if (!listEl) return;
+
+  listEl.innerHTML = '<div style="grid-column:1/-1;color:#888;">加载中...</div>';
+
+  const [btc, dji, gspc, ixic, cn] = await Promise.all([
+    fetchBTC(),
+    fetchUSIndex('^DJI'),
+    fetchUSIndex('^GSPC'),
+    fetchUSIndex('^IXIC'),
+    fetchCNIndices()
+  ]);
+
+  const items = [
+    { name: 'BTC', data: btc },
+    { name: '道琼斯', data: dji },
+    { name: '标普500', data: gspc },
+    { name: '纳斯达克', data: ixic },
+    { name: '上证指数', data: cn['s_sh000001'] },
+    { name: '深证成指', data: cn['s_sz399001'] },
+    { name: '创业板指', data: cn['s_sz399006'] }
+  ];
+
+  listEl.innerHTML = items.map(item => {
+    if (!item.data) {
+      return `<div style="padding:6px 8px;background:#f8f8f8;border-radius:6px;">
+        <div style="font-weight:600;">${item.name}</div>
+        <div style="color:#999;">--</div>
+      </div>`;
+    }
+    const price = item.data.price;
+    const change = item.data.change;
+    const color = change > 0 ? '#dc2626' : change < 0 ? '#16a34a' : '#666';
+    const sign = change > 0 ? '+' : '';
+    return `<div style="padding:6px 8px;background:#f8f8f8;border-radius:6px;">
+      <div style="font-weight:600;margin-bottom:2px;">${item.name}</div>
+      <div style="font-size:15px;">${typeof price === 'number' ? price.toLocaleString(undefined, {maximumFractionDigits: 2}) : price}</div>
+      <div style="color:${color};font-size:12px;">${change != null ? sign + change.toFixed(2) + '%' : '--'}</div>
+    </div>`;
+  }).join('');
+
+  timeEl.textContent = '更新于 ' + new Date().toLocaleTimeString();
+}
+
+// 页面加载后执行，并每60秒刷新一次
+document.addEventListener('DOMContentLoaded', () => {
+  updateMarketOverview();
+  setInterval(updateMarketOverview, 60 * 1000);
+});
+
+
+
+
+
 boot();
