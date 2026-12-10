@@ -1418,7 +1418,7 @@ async function updateMarketOverview() {
 // 页面加载后执行，并每60秒刷新一次
 document.addEventListener('DOMContentLoaded', () => {
   updateMarketOverview();
-  setInterval(updateMarketOverview, 60 * 1000);
+  setInterval(updateMarketOverview, 30* 1000);
 });
 
 
