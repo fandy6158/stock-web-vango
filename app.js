@@ -1420,9 +1420,6 @@ listEl.innerHTML = items.map(item => {
   </div>`;
 }).join('');
 
-timeEl.textContent = '更新于 ' + new Date().toLocaleTimeString();
-
-
   
 
 // 页面加载后执行，并每30秒刷新一次
@@ -1430,7 +1427,6 @@ document.addEventListener('DOMContentLoaded', () => {
   updateMarketOverview();
   setInterval(updateMarketOverview, 30* 1000);
 });
-
 
 
 // ==================== 点击打开 TradingView 专业图表 ====================
@@ -1446,20 +1442,14 @@ const TV_SYMBOLS = {
 };
 
 document.addEventListener('click', function (e) {
-  // 找到被点击的卡片
-  const card = e.target.closest('.market-item, .market-card, [data-name]');
+  const card = e.target.closest('#market-list > div');
   if (!card) return;
 
-  // 获取名称（兼容不同写法）
-  let name = card.dataset.name || 
-             card.querySelector('.name')?.textContent?.trim() || 
-             card.querySelector('div')?.textContent?.trim();
-
+  const name = card.querySelector('div')?.textContent?.trim();
   if (!name || !TV_SYMBOLS[name]) return;
 
   const symbol = TV_SYMBOLS[name];
   const url = `https://www.tradingview.com/chart/?symbol=${encodeURIComponent(symbol)}`;
-  
   window.open(url, '_blank');
 });
 
