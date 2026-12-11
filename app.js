@@ -5,6 +5,7 @@ const DEFAULT_CSV_CN = "./data/stocks.csv";
 const DEFAULT_CSV_US = "./data/us-stocks.csv";
 const DEFAULT_CSV = DEFAULT_CSV_CN;
 
+
 const STORAGE_KEY = "stock-pwa-csv-url";
 const SESSION_KEY = "vango-session";
 const STORE_KEY = "vango-local-db";
