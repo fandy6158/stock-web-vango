@@ -53,10 +53,13 @@ usquery: {
 },
 
 
-  
-  
+
+//------隐藏了  体验栏 + 普通VIP 会员----开始------ //  
   trial: {
     id: "trial", name: "体验VIP", price: 399, days: 7, rank: 1,
+    
+      hidden: true,   // ← 加上这行就隐藏了
+    
     queries: "7 天100次免费查询 5000多只A股多种估值模型",
     articles: "体验档文章及分析数据",
     extras: [ "体验栏文章:1进2策略，盘前5min量化选出1-3支，短线强势"]
@@ -64,10 +67,17 @@ usquery: {
   
   vip: {
     id: "vip", name: "普通VIP", price: 999, days: 180, rank: 2,
+    hidden: true,   // ← 加上这行就隐藏了
     queries: "180天不限次数查询 5000多只A股多种估值模型查询",
     articles: "体验+VIP等级专栏文章及分析数据",
     extras: ["普通vip（盘中量化逻辑荐股）"]
   },
+//------隐藏了  体验栏 + 普通VIP 会员----结束------ //  
+
+
+  
+
+  
   svip: {
     id: "svip", name: "超级VIP", price: 2299, days: 365, rank: 3,
     queries: "365天不限次数查询：A股5000多只+美股3000多只多种估值模型",
@@ -968,6 +978,9 @@ function renderPlans() {
   grid.innerHTML = "";
   Object.keys(PLANS).forEach(function (id) {
     const plan = PLANS[id];
+    
+    if (plan.hidden) return;   // ← 加上这行，隐藏的就不显示，隐藏的 不显示
+    
     const card = document.createElement("section");
     card.className = "card plan-card";
     card.innerHTML =
