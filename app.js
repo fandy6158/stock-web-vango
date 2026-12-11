@@ -908,6 +908,25 @@ function renderMemberList() {
     btn.classList.toggle("on", btn.dataset.level === level);
   });
 
+// 每个栏的公告（只写你需要的那一句）
+const announcements = {
+  trial:   "【体验栏：1进2策略，盘前5min内由量化推送】",
+  vip:     "【VIP栏：超跌反弹策略，14：30-14：55由量化推送】",
+  svip:    "【SVIP栏：从估值+技术走势角度追踪中长线机会】",
+  ssvip:   "【尊享栏：从宏观+行业+估值+技术角度追踪中长线机会。】",
+  foreign: "【外盘栏：追踪（BTC/黄金/原油/美股/外汇/内盘期货）极高胜率的择时策略，每周1-2篇。】"
+};
+
+const ann = $("member-announcement");
+if (ann) {
+  ann.textContent = announcements[level] || "";
+}
+
+
+
+
+
+  
   const list = (state.articles || []).filter(function (a) {
     return a.published !== false && a.visibility === "members" && (a.minLevel || "trial") === level;
   }).sort(byNewest);
