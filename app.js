@@ -265,6 +265,30 @@ async function apiTry(method, path, body, headers) {
   }
 }
 
+
+// ==================== 网站统计 ====================
+async function loadStats() {
+  try {
+    const data = await apiTry("GET", "/stats");
+    if (data && data.ok) {
+      if ($("stat-query")) $("stat-query").textContent = data.queryCount || 0;
+      if ($("stat-login")) $("stat-login").textContent = data.loginCount || 0;
+      if ($("stat-member")) $("stat-member").textContent = data.memberViewCount || 0;
+    }
+  } catch (e) {
+    console.warn("loadStats failed", e);
+  }
+}
+
+async function trackMemberView() {
+  try {
+    await apiTry("POST", "/stats/member-view", {});
+    loadStats();
+  } catch (e) {}
+}
+
+
+
 function authHeaders() {
   const u = currentUser();
   return u && u.token ? { Authorization: "Bearer " + u.token } : {};
@@ -789,6 +813,8 @@ async function lookup() {
   }
 }
 
+
+
 async function showView(name) {
   state.view = name;
   document.querySelectorAll(".view").forEach(function (el) { el.classList.remove("show"); });
@@ -814,10 +840,17 @@ async function showView(name) {
     }
   }
   if (name === "public") renderPublicList();
-  if (name === "members") renderMemberList();
+  if (name === "members") {
+    renderMemberList();
+    trackMemberView();   // 查看会员专栏次数 +1
+  }
   if (name === "plans") renderPlans();
   if (name === "me") renderMe();
 }
+
+
+
+
 
 function renderAccount() {
   const btn = $("btn-account");
@@ -1154,8 +1187,11 @@ async function boot() {
   if ($("api-url")) $("api-url").value = currentApiBase();
   renderAccount();
   renderPlans();
+  loadStats();   // 加载统计数字
   setStatus("正在连接数据源…");
 
+
+  
   try {
     await loadArticles();
     state.articlesLoaded = true;
