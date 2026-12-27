@@ -415,7 +415,7 @@ async function switchMarket(market) {
   if ($("result")) $("result").classList.remove("show");
   if ($("paywall")) $("paywall").classList.remove("show");
 
-  const marketName = market === "us" ? "美股" : (market === "hk" ? "港股" : "A股");
+  const marketName = market === "us" ? "美股" : (market === "hk" ? "港股" : market === "cn" ? "A股");
   setStatus("正在加载" + marketName + "数据…");
 
   try {
