@@ -59,7 +59,7 @@ usquery: {
 hkquery: {
   id: "hkquery",
   name: "港股专属估值VIP",
-  price: 699,          // 自己定价格
+  price: 399,          // 自己定价格
   days: 365,
   rank: 0,
   queries: "365天内不限次数查询 500多只港股多种估值模型",
