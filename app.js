@@ -58,13 +58,13 @@ usquery: {
 
 hkquery: {
   id: "hkquery",
-  name: "港股专属估值VIP",
+  name: "专属估值VIP",
   price: 399,          // 自己定价格
   days: 365,
   rank: 0,
-  queries: "365天内不限次数查询 500多只港股多种估值模型",
-  articles: "不含任何会员专栏文章，仅限港股估值查询",
-  extras: ["专为只需要港股估值工具的用户设计"]
+  queries: "365天内不限次数查询 500多只多种估值模型",
+  articles: "不含任何会员专栏文章，仅限估值查询",
+  extras: ["专为只需要估值工具的用户设计"]
 },
 
 
@@ -129,7 +129,7 @@ const LEVEL_LABEL = {
   foreign: "外盘栏vip",
   query: "A股专属估值VIP",
   usquery: "美股专属估值VIP",
-   hkquery: "港股专属估值VIP",   // ← 新增
+   hkquery: "专属估值VIP",   // ← 新增
   admin: "管理员"
 };
 
@@ -405,7 +405,7 @@ async function switchMarket(market) {
     if (market === "us") {
       input.placeholder = "输入美股代码或名称，如 AAPL / TSLA";
     } else if (market === "hk") {
-      input.placeholder = "输入港股代码或名称，如 00700 / 腾讯";
+      input.placeholder = "输入代码或名称，如 00700 / 腾讯";
     } else {
       input.placeholder = "输入A股股票代码或名称，如 600519";
     }
@@ -415,7 +415,7 @@ async function switchMarket(market) {
   if ($("result")) $("result").classList.remove("show");
   if ($("paywall")) $("paywall").classList.remove("show");
 
-  const marketName = market === "us" ? "美股" : (market === "hk" ? "港股" :  "A股");
+  const marketName = market === "us" ? "美股" : (market === "hk" ? "港股" : "A股");
   setStatus("正在加载" + marketName + "数据…");
 
   try {
