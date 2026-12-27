@@ -3,6 +3,7 @@
 // ==================== 基础配置 ====================
 const DEFAULT_CSV_CN = "./data/stocks.csv";
 const DEFAULT_CSV_US = "./data/us-stocks.csv";
+const DEFAULT_CSV_HK = "./data/hk-stocks.csv";   // ← 新增（本地兜底用，可有可无）
 const DEFAULT_CSV = DEFAULT_CSV_CN;
 
 
@@ -13,10 +14,11 @@ const DEMO_OTP = "123456";
 
 const CSV_MAP = {
   cn: DEFAULT_CSV_CN,
-  us: DEFAULT_CSV_US
+  us: DEFAULT_CSV_US,
+  hk: DEFAULT_CSV_HK          // ← 新增
 };
 
-let currentMarket = "cn";   // 当前市场：cn / us
+let currentMarket = "cn";   // 当前市场：cn / us/hk
 
 
 const PAY = {
@@ -54,6 +56,19 @@ usquery: {
 },
 
 
+hkquery: {
+  id: "hkquery",
+  name: "港股专属估值VIP",
+  price: 699,          // 自己定价格
+  days: 365,
+  rank: 0,
+  queries: "365天内不限次数查询 500多只港股多种估值模型",
+  articles: "不含任何会员专栏文章，仅限港股估值查询",
+  extras: ["专为只需要港股估值工具的用户设计"]
+},
+
+
+  
 
 //------隐藏了  体验栏 + 普通VIP 取消隐藏会员----开始------ //  
   trial: {
@@ -114,6 +129,7 @@ const LEVEL_LABEL = {
   foreign: "外盘栏vip",
   query: "A股专属估值VIP",
   usquery: "美股专属估值VIP",
+   hkquery: "港股专属估值VIP",   // ← 新增
   admin: "管理员"
 };
 
@@ -219,7 +235,8 @@ function rankOf(level) {
   if (level === "svip") return 3;
   if (level === "vip") return 2;
   if (level === "trial") return 1;
-  if (level === "query" || level === "foreign"|| level === "usquery") return 0;
+  if (level === "query" || level === "foreign" || level === "usquery" || level === "hkquery") return 0;
+  
   return 0;
 }
 
@@ -374,56 +391,53 @@ async function loadCsv(url) {
   return rows;
 }
 
+
 async function switchMarket(market) {
   if (market === currentMarket) return;
   currentMarket = market;
 
-  // 更新按钮高亮
-//  document.querySelectorAll(".market-btn").forEach(function (btn) {
-//    btn.classList.toggle("on", btn.dataset.market === market);
-//  });
+  document.querySelectorAll(".market-btn").forEach(function (btn) {
+    btn.classList.toggle("active", btn.dataset.market === market);
+  });
 
-// 更新按钮高亮
-   document.querySelectorAll(".market-btn").forEach(function (btn) {
-      btn.classList.toggle("active", btn.dataset.market === market);
-   });
-  
-  
-  // 更新输入框提示
   const input = $("query");
   if (input) {
-    input.placeholder = market === "us"
-      ? "输入美股代码或名称，如 AAPL / TSLA"
-      : "输入A股股票代码或名称，如 600519";
+    if (market === "us") {
+      input.placeholder = "输入美股代码或名称，如 AAPL / TSLA";
+    } else if (market === "hk") {
+      input.placeholder = "输入港股代码或名称，如 00700 / 腾讯";
+    } else {
+      input.placeholder = "输入A股股票代码或名称，如 600519";
+    }
     input.value = "";
   }
 
-  // 清空结果
   if ($("result")) $("result").classList.remove("show");
   if ($("paywall")) $("paywall").classList.remove("show");
 
-  setStatus("正在加载" + (market === "us" ? "美股" : "A股") + "数据…");
+  const marketName = market === "us" ? "美股" : (market === "hk" ? "港股" : "A股");
+  setStatus("正在加载" + marketName + "数据…");
 
   try {
     if (currentApiBase()) {
       await loadCatalog();
-      setStatus(
-        (market === "us" ? "美股" : "A股") +
-        "数据已加载，共 " + (state.total || state.rows.length) + " 只"
-      );
+      setStatus(marketName + "数据已加载，共 " + (state.total || state.rows.length) + " 只");
       renderChips();
     } else {
       await loadCsv(currentCsvUrl());
-      setStatus(
-        (market === "us" ? "美股" : "A股") +
-        "数据已加载，共 " + state.rows.length + " 只"
-      );
+      setStatus(marketName + "数据已加载，共 " + state.rows.length + " 只");
       renderChips();
     }
   } catch (err) {
     setStatus("加载失败：" + err.message);
   }
 }
+
+
+
+
+
+
 
 function restoreCache() {
   try {
@@ -456,42 +470,51 @@ function filterFields(row) {
 
 
 
-
-
-
 function accessMode(market = "cn") {
   const u = currentUser();
-  
+
   // 管理员永远可以
   if (u && u.level === "admin") {
     return { type: "member", mode: "full", reason: "admin" };
   }
 
-   // ========== 美股权限控制 ==========
-if (market === "us") {
-  // 不限次数的等级
-  const unlimitedUsLevels = ["svip", "ssvip", "usquery"];
-  
-  if (u && unlimitedUsLevels.includes(u.level)) {
-    return { type: "member", mode: "full", reason: u.level };
-  }
-
-  // 外盘VIP：有次数限制（和A股一样用 trialQueriesLeft）
-  if (u && u.level === "foreign") {
-    if ((u.trialQueriesLeft || 0) > 0) {
-      return { type: "free", mode: "full", reason: "foreign-quota" };
-    } else {
-      return { type: "pay", mode: "full", reason: "no-us-permission" };
+  // ========== 美股权限控制 ==========
+  if (market === "us") {
+    const unlimitedUsLevels = ["svip", "ssvip", "usquery"];
+    if (u && unlimitedUsLevels.includes(u.level)) {
+      return { type: "member", mode: "full", reason: u.level };
     }
+    // 外盘VIP：有次数限制
+    if (u && u.level === "foreign") {
+      if ((u.trialQueriesLeft || 0) > 0) {
+        return { type: "free", mode: "full", reason: "foreign-quota" };
+      } else {
+        return { type: "pay", mode: "full", reason: "no-us-permission" };
+      }
+    }
+    return { type: "pay", mode: "full", reason: u ? "no-us-permission" : "guest" };
   }
 
-  // 其他情况都不能直接查美股
-  return { type: "pay", mode: "full", reason: u ? "no-us-permission" : "guest" };
-}
+  // ========== 港股权限控制（新增，和美股对称） ==========
+  if (market === "hk") {
+    const unlimitedHkLevels = ["svip", "ssvip", "hkquery"];
+    if (u && unlimitedHkLevels.includes(u.level)) {
+      return { type: "member", mode: "full", reason: u.level };
+    }
+    // 外盘VIP：有次数限制
+    if (u && u.level === "foreign") {
+      if ((u.trialQueriesLeft || 0) > 0) {
+        return { type: "free", mode: "full", reason: "foreign-quota" };
+      } else {
+        return { type: "pay", mode: "full", reason: "no-hk-permission" };
+      }
+    }
+    return { type: "pay", mode: "full", reason: u ? "no-hk-permission" : "guest" };
+  }
 
-  
-  // ========== A股保持原来的逻辑 ==========
-  if (u && (u.level === "foreign" || u.level === "query" || u.level === "usquery" || rankOf(u.level) >= 1)) {
+  // ========== A股逻辑 ==========
+  // 注意：usquery / hkquery 不能查 A股
+  if (u && (u.level === "foreign" || u.level === "query" || rankOf(u.level) >= 1)) {
     return { type: "member", mode: "full", reason: u.level };
   }
   if (u && (u.freeQueriesLeft || 0) > 0) {
@@ -499,6 +522,10 @@ if (market === "us") {
   }
   return { type: "pay", mode: "full", reason: u ? "no-quota" : "guest" };
 }
+
+
+
+
 
 
 
